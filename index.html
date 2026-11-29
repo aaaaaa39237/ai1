@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ai1</title>
+  <style>
+    :root { color-scheme: dark; --sidebar:#171717; --panel:#212121; --text:#ececec; --muted:#a3a3a3; }
+    * { box-sizing:border-box; }
+    body { margin:0; height:100vh; overflow:hidden; background:#212121; color:var(--text); font-family:Arial, sans-serif; }
+    .app { display:flex; height:100%; }
+    aside { width:260px; flex-shrink:0; background:var(--sidebar); padding:12px; display:flex; flex-direction:column; }
+    .brand { height:44px; display:flex; align-items:center; font-weight:bold; padding:0 10px; }
+    .new-chat { border:1px solid #404040; border-radius:10px; background:transparent; color:white; padding:12px; text-align:left; cursor:pointer; }
+    .new-chat:hover { background:#2a2a2a; }
+    main { flex:1; min-width:0; display:flex; flex-direction:column; }
+    header { height:56px; display:flex; align-items:center; padding:0 20px; border-bottom:1px solid #303030; }
+    #chat { flex:1; overflow-y:auto; padding:24px 16px 140px; }
+    .message { max-width:760px; margin:0 auto 20px; line-height:1.55; white-space:pre-wrap; }
+    .message.user { background:#2f2f2f; border-radius:18px; padding:12px 16px; width:fit-content; margin-left:auto; }
+    .composer-wrap { position:absolute; left:260px; right:0; bottom:0; padding:16px 16px 24px; background:linear-gradient(transparent,#212121 30%); }
+    .composer { max-width:760px; margin:auto; display:flex; align-items:flex-end; gap:8px; border:1px solid #4a4a4a; background:#2f2f2f; border-radius:24px; padding:8px 8px 8px 16px; }
+    textarea { resize:none; flex:1; height:40px; max-height:120px; border:0; outline:0; background:transparent; color:white; font:16px Arial; padding:9px 0; }
+    textarea::placeholder { color:#aaa; }
+    #send { width:40px; height:40px; border:0; border-radius:50%; background:white; color:#111; cursor:pointer; font-size:18px; }
+    #send:disabled { background:#666; color:#aaa; cursor:default; }
+    .empty { height:70%; display:grid; place-items:center; color:#c8c8c8; font-size:24px; }
+    @media (max-width:700px) { aside { display:none; } .composer-wrap { left:0; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">ai1</div>
+      <button class="new-chat" id="newChat">＋ New chat</button>
+    </aside>
+    <main>
+      <header>ai1</header>
+      <div id="chat"><div class="empty">What can I help you with?</div></div>
+    </main>
+    <div class="composer-wrap">
+      <div class="composer">
+        <textarea id="input" rows="1" placeholder="Message ai1"></textarea>
+        <button id="send" title="Send">↑</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const chat = document.getElementById('chat');
+    const input = document.getElementById('input');
+    const send = document.getElementById('send');
+    let messages = [];
+
+    function scroll() { chat.scrollTop = chat.scrollHeight; }
+
+    function addMessage(text, role) {
+      const div = document.createElement('div');
+      div.className = 'message ' + role;
+      div.textContent = text;
+      chat.appendChild(div);
+      scroll();
+    }
+
+    async function submit() {
+      const text = input.value.trim();
+      if (!text) return;
+      if (chat.querySelector('.empty')) chat.innerHTML = '';
+      input.value = '';
+      input.style.height = '40px';
+      send.disabled = true;
+      addMessage(text, 'user');
+      addMessage('I am not connected to an AI model yet. Add a secure backend and connect it here.', 'assistant');
+      send.disabled = false;
+      input.focus();
+    }
+
+    send.addEventListener('click', submit);
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.prevent; submit(); }
+    });
+    input.addEventListener('input', () => {
+      input.style.height = '40px';
+      input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+    });
+    document.getElementById('newChat').addEventListener('click', () => {
+      chat.innerHTML = '<div class="empty">What can I help you with?</div>';
+      messages = [];
+      input.focus();
+    });
+  </script>
+</body>
+</html>
